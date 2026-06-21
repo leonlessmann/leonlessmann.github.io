@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Spot the Phenomenon</title>
+<style>
+  :root{
+    --bg1:#5b2db5; --bg2:#3a36c9; --bg3:#21a3c4;
+    --ink:#1f2540; --paper:#ffffff;
+    --good:#26a65b; --bad:#e24a4a; --gold:#ffc93c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    overflow:hidden; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+  }
+  .app{height:100vh;display:flex;flex-direction:column;padding:clamp(8px,1.6vh,16px);gap:clamp(8px,1.4vh,14px)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+  .title h1{margin:0;color:#fff;font-size:clamp(18px,2.4vw,28px);letter-spacing:.3px}
+  .title p{margin:2px 0 0;color:rgba(255,255,255,.85);font-size:clamp(11px,1.3vw,14px)}
+  .controls{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex-wrap:wrap;justify-content:flex-end}
+  .score{background:#fff;color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;font-size:clamp(12px,1.4vw,16px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .btn{border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:clamp(12px,1.3vw,15px);cursor:pointer;color:#fff;background:rgba(255,255,255,.18);transition:transform .12s ease, box-shadow .2s ease, background .2s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn.finish{background:var(--gold);color:#3a2a00}
+  .btn.finish:hover{box-shadow:0 0 18px 2px rgba(255,201,60,.85)}
+  .btn.reset:hover{box-shadow:0 0 16px 2px rgba(255,255,255,.55)}
+  .btn.how:hover{box-shadow:0 0 16px 2px rgba(255,255,255,.55)}
+  .btn.solution{background:#2ec4b6;color:#062b27}
+  .btn.solution:hover{box-shadow:0 0 18px 2px rgba(46,196,182,.85)}
+  main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}
+  .tray{flex:none;max-height:36vh;overflow:auto;background:rgba(255,255,255,.14);border-radius:16px;padding:clamp(8px,1.4vh,14px)}
+  .tray h2{margin:0 0 8px;color:#fff;font-size:clamp(12px,1.5vw,16px);font-weight:700}
+  .tray h2 span{font-weight:500;color:rgba(255,255,255,.82);font-size:.85em}
+  .pool-cards{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,12px);min-height:30px}
+  .card{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;max-width:240px;min-width:150px;box-shadow:0 3px 10px rgba(0,0,0,.16);cursor:grab;touch-action:none;-webkit-user-drag:none}
+  .card.dragging{opacity:.35}
+  .ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;box-shadow:0 14px 30px rgba(0,0,0,.35);transform:rotate(2deg) scale(1.03)}
+  .board{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:clamp(8px,1.1vw,14px);align-content:start}
+  .bucket{background:rgba(255,255,255,.96);border-radius:14px;border-top:6px solid var(--c);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+  .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .term{font-weight:700;font-size:clamp(12px,1.35vw,15px);color:var(--ink)}
+  .info{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-style:italic;font-weight:700;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center}
+  .info:hover{background:var(--c);color:#fff}
+  .slot{flex:1;border:2px dashed #c3c8da;border-radius:10px;min-height:76px;display:grid;place-items:center;padding:6px;transition:background .15s,border-color .15s}
+  .slot .ph{color:#aeb4c7;font-size:clamp(10px,1.1vw,12px)}
+  .slot .card{max-width:none;width:100%;min-width:0}
+  .slot.drop-hover{border-color:#4D96FF;background:#eef6ff}
+  .tray.drop-hover{outline:3px solid rgba(255,255,255,.85);outline-offset:-3px}
+  .slot.correct{border-style:solid;border-color:var(--good)}
+  .slot.wrong{border-style:solid;border-color:var(--bad)}
+  .card.correct{background:var(--good);color:#fff;box-shadow:0 3px 10px rgba(38,166,91,.4)}
+  .card.wrong{background:var(--bad);color:#fff;box-shadow:0 3px 10px rgba(226,74,74,.4)}
+  .shake{animation:shake .5s}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,18,45,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
+  .modal-overlay.open{display:flex}
+  .modal{position:relative;background:#fff;border-radius:18px;max-width:580px;width:100%;max-height:84vh;overflow:auto;padding:clamp(18px,3vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .modal h3{margin:0 6px 12px 0;font-size:clamp(16px,2vw,22px);color:var(--ink)}
+  .modal p{margin:0;line-height:1.55;font-size:clamp(13px,1.45vw,16px)}
+  .howlist{margin:0;padding-left:20px;line-height:1.6;font-size:clamp(13px,1.45vw,16px)}
+  .howlist li{margin-bottom:6px}
+  .close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:#eef0f6;color:#444;font-size:20px;cursor:pointer;line-height:1}
+  .close:hover{background:#e1e4ee}
+  .sol-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f6;font-size:clamp(12px,1.35vw,15px)}
+  .sol-row:last-child{border-bottom:none}
+  .sol-ex{flex:1}
+  .sol-term{font-weight:700;white-space:nowrap}
+  .arrow{color:#9aa0b5;font-size:1.1em}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title">
+      <h1>Spot the Phenomenon</h1>
+      <p>Subtle (in)tolerant language</p>
+    </div>
+    <div class="controls">
+      <div class="score" id="score">Score</div>
+      <button class="btn how" onclick="openHowto()">How to play</button>
+      <button class="btn finish" onclick="finish()">Finish</button>
+      <button class="btn reset" onclick="resetGame()">Reset</button>
+      <button class="btn solution" id="solBtn" style="display:none" onclick="openSolution()">Show solution</button>
+    </div>
+  </header>
+  <main>
+    <section class="tray" id="tray" data-dropzone="pool">
+      <h2>Examples <span>(drag each onto the term it shows)</span></h2>
+      <div class="pool-cards" id="poolCards"></div>
+    </section>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close" aria-label="Close" onclick="closeModal()">&times;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+  const DATA = [
+    { term:"Marked and unmarked terms", color:"#FF6B6B",
+      ex:`"Have you met the new female engineer?"`,
+      expl:`One form of a word counts as the standard and needs no addition, while another is marked with an extra word that flags it as the exception. The added label quietly presents one group as the norm and the other as a special case.` },
+    { term:"Hidden default", color:"#FF9F40",
+      ex:`"When the doctor calls, ask him when the results are ready."`,
+      expl:`A statement assumes the most expected case without naming it, for example that a doctor is male. The silent assumption reveals which person is treated as typical and which is left out of the picture.` },
+    { term:"Othering", color:"#F4C20D",
+      ex:`"Your English is great. Where are you really from?"`,
+      expl:`A question or remark treats someone as not fully part of the group, even when it sounds like friendly interest. It places the person in the role of the outsider or guest rather than a full member.` },
+    { term:"Backhanded compliment", color:"#5BD16A",
+      ex:`"You're pretty smart for an athlete."`,
+      expl:`A remark is framed as praise while it rests on a negative assumption about the person's group. The compliment only works because of the stereotype it quietly repeats.` },
+    { term:"Pre-emptive disclaimer", color:"#2EC4B6",
+      ex:`"No offense, but that haircut really doesn't suit you."`,
+      expl:`A short phrase placed before a criticism announces that something rude is coming and tries to protect it from objection. The disclaimer leaves the insult that follows fully in place.` },
+    { term:"Reductive labelling", color:"#4D96FF",
+      ex:`"The disabled should sit at the front."`,
+      expl:`A person is reduced to a single feature when an adjective becomes a noun label, so one trait stands in for the whole human being. Person-first wording such as a person with a disability keeps the person in view.` },
+    { term:"Tone policing", color:"#7C5CFC",
+      ex:`"Calm down, there's no need to get so emotional about this."`,
+      expl:`A response targets the way something is said instead of its content, treating strong feeling as the real problem. This shifts attention from the argument to the speaker's manner and tends to silence quieter voices.` },
+    { term:"Overaccommodation", color:"#C45BD1",
+      ex:`A shopkeeper speaks very slowly and loudly to a customer with an accent.`,
+      expl:`Someone adjusts their speech far more than the situation requires, for instance toward a person with an accent or an older person. The exaggerated help signals that the other person is seen as less capable.` },
+    { term:"Coded language", color:"#FF7BAC",
+      ex:`"We just want to keep this a neighbourhood for real locals."`,
+      expl:`Words that sound neutral carry an extra message for certain listeners, often about a group that is never named directly. The surface meaning stays deniable while the hidden meaning is understood.` },
+    { term:"Essentialism", color:"#26A69A",
+      ex:`"Boys are tough and girls are sensitive."`,
+      expl:`A statement treats a whole group as if every member shared one fixed inner nature. A general claim of this kind turns a stereotype into something that sounds like a simple fact.` },
+    { term:"Euphemism treadmill", color:"#8D6E63",
+      ex:`A polite term for a group is swapped for a new one every few years.`,
+      expl:`A gentler replacement word gradually takes on the negative feeling of the word it replaced, so another new term becomes necessary. The cycle shows that a change of label does not by itself change the attitude behind it.` }
+  ];
+
+  let pool = [];          // example ids in the tray
+  let slots = {};         // termId -> exampleId or null
+  let bucketOrder = [];   // term ids in display order
+  let locked = false;
+  let drag = null;
+  let hover = null;
+
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function init(){
+    const ids = DATA.map((_,i)=>i);
+    pool = shuffle(ids);
+    bucketOrder = shuffle(ids);
+    slots = {}; ids.forEach(i=>slots[i]=null);
+    locked = false;
+    document.getElementById('solBtn').style.display='none';
+    document.getElementById('score').textContent='Score';
+    render();
+  }
+
+  function makeCard(id){
+    const c=document.createElement('div');
+    c.className='card'; c.textContent=DATA[id].ex; c.dataset.ex=id;
+    if(!locked) c.addEventListener('pointerdown', e=>startDrag(e,id));
+    return c;
+  }
+
+  function render(){
+    const poolCards=document.getElementById('poolCards');
+    poolCards.innerHTML='';
+    pool.forEach(id=>poolCards.appendChild(makeCard(id)));
+
+    const board=document.getElementById('board');
+    board.innerHTML='';
+    bucketOrder.forEach(t=>{
+      const b=document.createElement('div'); b.className='bucket'; b.style.setProperty('--c',DATA[t].color);
+      const head=document.createElement('div'); head.className='bhead';
+      const name=document.createElement('span'); name.className='term'; name.textContent=DATA[t].term;
+      const info=document.createElement('button'); info.className='info'; info.textContent='i';
+      info.setAttribute('aria-label','Explanation'); info.onclick=()=>openInfo(t);
+      head.appendChild(name); head.appendChild(info);
+      const slot=document.createElement('div'); slot.className='slot'; slot.dataset.dropzone=t; slot.dataset.slot=t;
+      if(slots[t]!=null){ slot.appendChild(makeCard(slots[t])); }
+      else { const ph=document.createElement('span'); ph.className='ph'; ph.textContent='Drop example here'; slot.appendChild(ph); }
+      b.appendChild(head); b.appendChild(slot); board.appendChild(b);
+    });
+  }
+
+  function startDrag(e,id){
+    if(locked) return;
+    e.preventDefault();
+    const card=e.currentTarget;
+    const rect=card.getBoundingClientRect();
+    const ghost=card.cloneNode(true);
+    ghost.className='ghost'; ghost.style.width=rect.width+'px';
+    ghost.style.left=rect.left+'px'; ghost.style.top=rect.top+'px';
+    document.body.appendChild(ghost);
+    card.classList.add('dragging');
+    drag={ id, dx:e.clientX-rect.left, dy:e.clientY-rect.top, ghost };
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onCancel);
+  }
+  function zoneAt(x,y){ const el=document.elementFromPoint(x,y); return el?el.closest('[data-dropzone]'):null; }
+  function setHover(z){ if(hover&&hover!==z) hover.classList.remove('drop-hover'); if(z) z.classList.add('drop-hover'); hover=z; }
+  function onMove(e){
+    if(!drag) return;
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';
+    drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    setHover(zoneAt(e.clientX,e.clientY));
+  }
+  function cleanup(){
+    if(drag&&drag.ghost) drag.ghost.remove();
+    setHover(null); drag=null;
+    window.removeEventListener('pointermove',onMove);
+    window.removeEventListener('pointerup',onUp);
+    window.removeEventListener('pointercancel',onCancel);
+  }
+  function onUp(e){
+    if(!drag) return;
+    const z=zoneAt(e.clientX,e.clientY);
+    const id=drag.id;
+    const target=z?z.dataset.dropzone:null;
+    cleanup();
+    if(target!==null) applyDrop(id,target);
+    render();
+  }
+  function onCancel(){ cleanup(); render(); }
+
+  function detach(id){
+    const i=pool.indexOf(id); if(i>=0) pool.splice(i,1);
+    for(const t in slots){ if(slots[t]===id) slots[t]=null; }
+  }
+  function applyDrop(id,target){
+    detach(id);
+    if(target==='pool'){ pool.push(id); return; }
+    const t=Number(target);
+    if(slots[t]!=null){ pool.push(slots[t]); }
+    slots[t]=id;
+  }
+
+  function finish(){
+    const placed=Object.values(slots).filter(v=>v!=null).length;
+    if(placed<DATA.length){
+      document.querySelectorAll('.slot').forEach(s=>{ if(!s.querySelector('.card')) shake(s); });
+      document.querySelectorAll('#poolCards .card').forEach(shake);
+      return;
+    }
+    locked=true;
+    let correct=0;
+    bucketOrder.forEach(t=>{
+      const slot=document.querySelector(`[data-slot='${t}']`);
+      const card=slot.querySelector('.card');
+      if(slots[t]===t){ correct++; slot.classList.add('correct'); card.classList.add('correct'); }
+      else { slot.classList.add('wrong'); card.classList.add('wrong'); }
+    });
+    document.getElementById('score').textContent=`Score ${correct} / ${DATA.length}`;
+    document.getElementById('solBtn').style.display='';
+  }
+  function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),550); }
+
+  function resetGame(){ init(); }
+
+  // Modals
+  function openModal(html){ document.getElementById('modalContent').innerHTML=html; document.getElementById('modal').classList.add('open'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+  function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function openInfo(t){ openModal(`<h3 style="color:${DATA[t].color}">${esc(DATA[t].term)}</h3><p>${esc(DATA[t].expl)}</p>`); }
+  function openHowto(){
+    openModal(`<h3>How to play</h3><ol class="howlist">
+      <li>Match each everyday example to the language phenomenon it shows.</li>
+      <li>Drag an example card from the top onto the term that fits it.</li>
+      <li>A placed card can be moved again at any time before the round ends.</li>
+      <li>The i button on a term opens a short explanation of that phenomenon.</li>
+      <li>Press Finish to check the answers once every example sits on a term.</li>
+      <li>Correct matches turn green and wrong matches turn red, and the score appears.</li>
+      <li>Show solution then reveals the correct term for every example.</li>
+      <li>Reset clears the board for a fresh start.</li>
+    </ol>`);
+  }
+  function openSolution(){
+    let rows=DATA.map((d)=>`<div class="sol-row"><span class="sol-ex">${esc(d.ex)}</span><span class="arrow">&rarr;</span><span class="sol-term" style="color:${d.color}">${esc(d.term)}</span></div>`).join('');
+    openModal(`<h3>Correct matches</h3>${rows}`);
+  }
+
+  window.addEventListener('load',()=>{ init(); openHowto(); });
+</script>
+</body>
+</html>
