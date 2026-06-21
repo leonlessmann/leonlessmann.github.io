@@ -6,86 +6,130 @@
 <title>Spot the Phenomenon</title>
 <style>
   :root{
-    --bg1:#5b2db5; --bg2:#3a36c9; --bg3:#21a3c4;
-    --ink:#1f2540; --paper:#ffffff;
-    --good:#26a65b; --bad:#e24a4a; --gold:#ffc93c;
+    --cyan:#00e5ff; --magenta:#ff3d9a; --violet:#b14dff;
+    --good:#21e6a0; --bad:#ff4d6d;
+    --paper:#eef2ff; --ink:#15183a;
+    --panel:#12163a;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
   body{
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    color:var(--ink);
-    background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    color:#eaf0ff;
+    background:
+      radial-gradient(900px 620px at 10% 6%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(960px 720px at 92% 96%, rgba(255,61,154,.18), transparent 62%),
+      radial-gradient(700px 600px at 78% 12%, rgba(177,77,255,.14), transparent 60%),
+      linear-gradient(160deg,#0a0e28,#0d1030 52%,#140a2e);
     overflow:hidden; overscroll-behavior:none;
     -webkit-user-select:none; user-select:none;
   }
   .app{height:100vh;display:flex;flex-direction:column;padding:clamp(8px,1.6vh,16px);gap:clamp(8px,1.4vh,14px)}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
-  .title h1{margin:0;color:#fff;font-size:clamp(18px,2.4vw,28px);letter-spacing:.3px}
-  .title p{margin:2px 0 0;color:rgba(255,255,255,.85);font-size:clamp(11px,1.3vw,14px)}
+  .title h1{margin:0;font-size:clamp(26px,4.2vw,48px);font-weight:800;color:#fff;letter-spacing:.5px;
+    text-shadow:0 0 12px rgba(0,229,255,.6),0 0 28px rgba(255,61,154,.4)}
   .controls{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex-wrap:wrap;justify-content:flex-end}
-  .score{background:#fff;color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;font-size:clamp(12px,1.4vw,16px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-  .btn{border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:clamp(12px,1.3vw,15px);cursor:pointer;color:#fff;background:rgba(255,255,255,.18);transition:transform .12s ease, box-shadow .2s ease, background .2s ease}
+  .btn{border:none;border-radius:999px;padding:10px 18px;font-weight:700;font-size:clamp(12px,1.3vw,15px);cursor:pointer;color:#fff;background:rgba(255,255,255,.12);transition:transform .12s ease, box-shadow .2s ease, background .2s ease}
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(0)}
-  .btn.finish{background:var(--gold);color:#3a2a00}
-  .btn.finish:hover{box-shadow:0 0 18px 2px rgba(255,201,60,.85)}
-  .btn.reset:hover{box-shadow:0 0 16px 2px rgba(255,255,255,.55)}
-  .btn.how:hover{box-shadow:0 0 16px 2px rgba(255,255,255,.55)}
-  .btn.solution{background:#2ec4b6;color:#062b27}
-  .btn.solution:hover{box-shadow:0 0 18px 2px rgba(46,196,182,.85)}
+  .btn.how{background:rgba(0,229,255,.14);color:#7df3ff;border:1.5px solid rgba(0,229,255,.5)}
+  .btn.how:hover{box-shadow:0 0 16px rgba(0,229,255,.6)}
+  .btn.reset{background:rgba(255,77,109,.16);color:#ff89a0;border:1.5px solid rgba(255,77,109,.6)}
+  .btn.reset:hover{box-shadow:0 0 16px rgba(255,77,109,.7);background:rgba(255,77,109,.28)}
+  .btn.solution{background:linear-gradient(135deg,var(--violet),var(--cyan));color:#0a0e28}
+  .btn.solution:hover{box-shadow:0 0 18px rgba(177,77,255,.7)}
   main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}
-  .tray{flex:none;max-height:36vh;overflow:auto;background:rgba(255,255,255,.14);border-radius:16px;padding:clamp(8px,1.4vh,14px)}
-  .tray h2{margin:0 0 8px;color:#fff;font-size:clamp(12px,1.5vw,16px);font-weight:700}
-  .tray h2 span{font-weight:500;color:rgba(255,255,255,.82);font-size:.85em}
+  .tray{flex:none;max-height:36vh;overflow:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:clamp(8px,1.4vh,14px)}
+  .tray h2{margin:0 0 8px;color:#cfe9ff;font-size:clamp(12px,1.5vw,16px);font-weight:700}
+  .tray h2 span{font-weight:500;color:rgba(207,233,255,.62);font-size:.85em}
   .pool-cards{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,12px);min-height:30px}
-  .card{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;max-width:240px;min-width:150px;box-shadow:0 3px 10px rgba(0,0,0,.16);cursor:grab;touch-action:none;-webkit-user-drag:none}
+  .card{background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;max-width:240px;min-width:150px;border:1px solid rgba(255,255,255,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:grab;touch-action:none;-webkit-user-drag:none}
   .card.dragging{opacity:.35}
-  .ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;box-shadow:0 14px 30px rgba(0,0,0,.35);transform:rotate(2deg) scale(1.03)}
-  .board{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:clamp(8px,1.1vw,14px);align-content:start}
-  .bucket{background:rgba(255,255,255,.96);border-radius:14px;border-top:6px solid var(--c);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+  .ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:clamp(11px,1.25vw,14px);line-height:1.25;box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 18px rgba(0,229,255,.4);transform:rotate(2deg) scale(1.03)}
+  .board{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:clamp(8px,1.1vw,14px);align-content:start;padding-bottom:88px}
+  .bucket{background:rgba(18,22,55,.66);border:1.5px solid var(--c);border-top:5px solid var(--c);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;box-shadow:0 0 16px -4px var(--c)}
   .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .term{font-weight:700;font-size:clamp(12px,1.35vw,15px);color:var(--ink)}
-  .info{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-style:italic;font-weight:700;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center}
-  .info:hover{background:var(--c);color:#fff}
-  .slot{flex:1;border:2px dashed #c3c8da;border-radius:10px;min-height:76px;display:grid;place-items:center;padding:6px;transition:background .15s,border-color .15s}
-  .slot .ph{color:#aeb4c7;font-size:clamp(10px,1.1vw,12px)}
+  .term{font-weight:700;font-size:clamp(12px,1.35vw,15px);color:#eef2ff}
+  .info{flex:none;width:25px;height:25px;border-radius:50%;border:2px solid var(--c);background:rgba(255,255,255,.06);color:var(--c);font-style:italic;font-weight:700;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;box-shadow:0 0 8px -2px var(--c)}
+  .info:hover{background:var(--c);color:#0a0e28}
+  .slot{flex:1;border:2px dashed rgba(255,255,255,.28);border-radius:10px;min-height:76px;display:grid;place-items:center;padding:6px;transition:background .15s,border-color .15s}
+  .slot .ph{color:rgba(255,255,255,.42);font-size:clamp(10px,1.1vw,12px)}
   .slot .card{max-width:none;width:100%;min-width:0}
-  .slot.drop-hover{border-color:#4D96FF;background:#eef6ff}
-  .tray.drop-hover{outline:3px solid rgba(255,255,255,.85);outline-offset:-3px}
+  .slot.drop-hover{border-color:var(--cyan);background:rgba(0,229,255,.12)}
+  .tray.drop-hover{outline:2px solid rgba(0,229,255,.7);outline-offset:-2px}
   .slot.correct{border-style:solid;border-color:var(--good)}
   .slot.wrong{border-style:solid;border-color:var(--bad)}
-  .card.correct{background:var(--good);color:#fff;box-shadow:0 3px 10px rgba(38,166,91,.4)}
-  .card.wrong{background:var(--bad);color:#fff;box-shadow:0 3px 10px rgba(226,74,74,.4)}
+  .card.correct{background:var(--good);color:#06251c;box-shadow:0 0 16px rgba(33,230,160,.6)}
+  .card.wrong{background:var(--bad);color:#2a0710;box-shadow:0 0 16px rgba(255,77,109,.6)}
   .shake{animation:shake .5s}
   @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
-  .modal-overlay{position:fixed;inset:0;background:rgba(20,18,45,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
+
+  /* floating finish */
+  .finish-float{position:fixed;right:clamp(14px,2.5vw,30px);bottom:clamp(14px,2.5vh,30px);z-index:500;
+    background:linear-gradient(135deg,var(--magenta),var(--violet));color:#fff;border:none;border-radius:999px;
+    padding:16px 38px;font-size:clamp(16px,2vw,21px);font-weight:800;letter-spacing:.4px;cursor:pointer;
+    box-shadow:0 0 26px rgba(255,61,154,.65),0 10px 26px rgba(0,0,0,.4);transition:transform .12s,box-shadow .2s}
+  .finish-float:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 0 38px rgba(255,61,154,.95),0 10px 26px rgba(0,0,0,.4)}
+  .finish-float:active{transform:translateY(0) scale(1)}
+
+  /* score popup */
+  .score-pop{position:fixed;top:clamp(12px,2vh,22px);left:50%;transform:translateX(-50%) scale(.7);opacity:0;z-index:600;
+    background:var(--panel);border:1.5px solid var(--good);color:#eaf0ff;font-weight:800;font-size:clamp(16px,2vw,23px);
+    padding:12px 28px;border-radius:999px;box-shadow:0 0 28px rgba(33,230,160,.6);pointer-events:none;
+    transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .38s}
+  .score-pop.show{transform:translateX(-50%) scale(1);opacity:1}
+
+  /* modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(6,8,25,.62);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
   .modal-overlay.open{display:flex}
-  .modal{position:relative;background:#fff;border-radius:18px;max-width:580px;width:100%;max-height:84vh;overflow:auto;padding:clamp(18px,3vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
-  .modal h3{margin:0 6px 12px 0;font-size:clamp(16px,2vw,22px);color:var(--ink)}
-  .modal p{margin:0;line-height:1.55;font-size:clamp(13px,1.45vw,16px)}
-  .howlist{margin:0;padding-left:20px;line-height:1.6;font-size:clamp(13px,1.45vw,16px)}
-  .howlist li{margin-bottom:6px}
-  .close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:#eef0f6;color:#444;font-size:20px;cursor:pointer;line-height:1}
-  .close:hover{background:#e1e4ee}
-  .sol-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f6;font-size:clamp(12px,1.35vw,15px)}
+  .modal{position:relative;background:var(--panel);border:1.5px solid rgba(0,229,255,.5);border-radius:18px;max-width:600px;width:100%;max-height:86vh;overflow:auto;padding:clamp(20px,3vw,32px);color:#eaf0ff;
+    box-shadow:0 0 44px rgba(0,229,255,.22),0 22px 60px rgba(0,0,0,.55)}
+  .modal h3{margin:0 0 16px;font-size:clamp(18px,2.3vw,26px);color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,.5)}
+  .close{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#eaf0ff;font-size:20px;cursor:pointer;line-height:1}
+  .close:hover{background:rgba(255,255,255,.22)}
+
+  /* how-to flow */
+  .flow{display:flex;flex-direction:column}
+  .flow-step{display:flex;gap:14px;position:relative;padding-bottom:16px}
+  .flow-step:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;bottom:-2px;width:2px;background:linear-gradient(var(--cyan),var(--magenta));opacity:.55}
+  .flow-node{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+    background:rgba(0,229,255,.10);border:2px solid rgba(0,229,255,.55);box-shadow:0 0 12px rgba(0,229,255,.35);z-index:1}
+  .flow-text{padding-top:8px;line-height:1.45;font-size:clamp(13px,1.45vw,16px)}
+  .flow-text b{color:#bff4ff;font-weight:800}
+  .info-inline{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);font-style:italic;font-weight:700;font-size:12px;line-height:1;box-shadow:0 0 9px rgba(0,229,255,.7);vertical-align:-4px}
+  .startwrap{text-align:center;margin-top:20px}
+  .btn.start{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06112b;font-size:clamp(16px,2vw,20px);font-weight:800;padding:14px 40px;box-shadow:0 0 24px rgba(0,229,255,.6)}
+  .btn.start:hover{transform:translateY(-2px);box-shadow:0 0 34px rgba(0,229,255,.85)}
+
+  /* solution list */
+  .sol-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:clamp(12px,1.35vw,15px)}
   .sol-row:last-child{border-bottom:none}
   .sol-ex{flex:1}
-  .sol-term{font-weight:700;white-space:nowrap}
-  .arrow{color:#9aa0b5;font-size:1.1em}
+  .sol-term{font-weight:700;white-space:nowrap;text-shadow:0 0 10px currentColor}
+  .arrow{color:rgba(255,255,255,.5);font-size:1.1em}
+
+  /* flip card animation */
+  .flip-backdrop{position:fixed;inset:0;background:rgba(6,8,25,0);transition:background .42s;z-index:9990}
+  .flip-backdrop.show{background:rgba(6,8,25,.62)}
+  .flip{position:fixed;z-index:9991;perspective:1300px;
+    transition:left .46s cubic-bezier(.4,.08,.2,1),top .46s cubic-bezier(.4,.08,.2,1),width .46s cubic-bezier(.4,.08,.2,1),height .46s cubic-bezier(.4,.08,.2,1)}
+  .flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.4,.08,.2,1)}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden}
+  .flip-front{background:rgba(18,22,55,.96);border:1.5px solid var(--c);border-top:5px solid var(--c);box-shadow:0 0 18px -2px var(--c);padding:10px;display:flex;align-items:flex-start}
+  .flip-front .term{color:#eef2ff;font-weight:700;font-size:clamp(12px,1.35vw,15px)}
+  .flip-back{transform:rotateY(180deg);background:var(--panel);border:1.5px solid var(--c);box-shadow:0 0 30px -2px var(--c);padding:clamp(18px,3vw,28px);overflow:auto}
+  .flip-back h3{margin:0 0 12px;color:var(--c);font-size:clamp(17px,2.2vw,24px);text-shadow:0 0 12px currentColor}
+  .flip-back p{margin:0;line-height:1.55;font-size:clamp(13px,1.45vw,16px);color:#eaf0ff}
+  .flip-back .close{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="title">
-      <h1>Spot the Phenomenon</h1>
-      <p>Subtle (in)tolerant language</p>
-    </div>
+    <div class="title"><h1>Spot the Phenomenon</h1></div>
     <div class="controls">
-      <div class="score" id="score">Score</div>
       <button class="btn how" onclick="openHowto()">How to play</button>
-      <button class="btn finish" onclick="finish()">Finish</button>
       <button class="btn reset" onclick="resetGame()">Reset</button>
       <button class="btn solution" id="solBtn" style="display:none" onclick="openSolution()">Show solution</button>
     </div>
@@ -99,56 +143,54 @@
   </main>
 </div>
 
-<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<button class="finish-float" onclick="finish()">Finish</button>
+<div class="score-pop" id="scorePop"></div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this&&this.dataset.dismissable==='1')closeModal()">
   <div class="modal">
-    <button class="close" aria-label="Close" onclick="closeModal()">&times;</button>
+    <button class="close" id="modalClose" aria-label="Close" onclick="closeModal()">&times;</button>
     <div id="modalContent"></div>
   </div>
 </div>
 
 <script>
   const DATA = [
-    { term:"Marked and unmarked terms", color:"#FF6B6B",
+    { term:"Marked and unmarked terms", color:"#00E5FF",
       ex:`"Have you met the new female engineer?"`,
       expl:`One form of a word counts as the standard and needs no addition, while another is marked with an extra word that flags it as the exception. The added label quietly presents one group as the norm and the other as a special case.` },
     { term:"Hidden default", color:"#FF9F40",
       ex:`"When the doctor calls, ask him when the results are ready."`,
       expl:`A statement assumes the most expected case without naming it, for example that a doctor is male. The silent assumption reveals which person is treated as typical and which is left out of the picture.` },
-    { term:"Othering", color:"#F4C20D",
+    { term:"Othering", color:"#FFD23F",
       ex:`"Your English is great. Where are you really from?"`,
       expl:`A question or remark treats someone as not fully part of the group, even when it sounds like friendly interest. It places the person in the role of the outsider or guest rather than a full member.` },
-    { term:"Backhanded compliment", color:"#5BD16A",
+    { term:"Backhanded compliment", color:"#8CF04A",
       ex:`"You're pretty smart for an athlete."`,
       expl:`A remark is framed as praise while it rests on a negative assumption about the person's group. The compliment only works because of the stereotype it quietly repeats.` },
-    { term:"Pre-emptive disclaimer", color:"#2EC4B6",
+    { term:"Pre-emptive disclaimer", color:"#21E6A0",
       ex:`"No offense, but that haircut really doesn't suit you."`,
       expl:`A short phrase placed before a criticism announces that something rude is coming and tries to protect it from objection. The disclaimer leaves the insult that follows fully in place.` },
-    { term:"Reductive labelling", color:"#4D96FF",
+    { term:"Reductive labelling", color:"#4D9BFF",
       ex:`"The disabled should sit at the front."`,
       expl:`A person is reduced to a single feature when an adjective becomes a noun label, so one trait stands in for the whole human being. Person-first wording such as a person with a disability keeps the person in view.` },
-    { term:"Tone policing", color:"#7C5CFC",
+    { term:"Tone policing", color:"#B14DFF",
       ex:`"Calm down, there's no need to get so emotional about this."`,
       expl:`A response targets the way something is said instead of its content, treating strong feeling as the real problem. This shifts attention from the argument to the speaker's manner and tends to silence quieter voices.` },
-    { term:"Overaccommodation", color:"#C45BD1",
+    { term:"Overaccommodation", color:"#FF6FB5",
       ex:`A shopkeeper speaks very slowly and loudly to a customer with an accent.`,
       expl:`Someone adjusts their speech far more than the situation requires, for instance toward a person with an accent or an older person. The exaggerated help signals that the other person is seen as less capable.` },
-    { term:"Coded language", color:"#FF7BAC",
+    { term:"Coded language", color:"#FF3D9A",
       ex:`"We just want to keep this a neighbourhood for real locals."`,
       expl:`Words that sound neutral carry an extra message for certain listeners, often about a group that is never named directly. The surface meaning stays deniable while the hidden meaning is understood.` },
-    { term:"Essentialism", color:"#26A69A",
+    { term:"Essentialism", color:"#20D4D4",
       ex:`"Boys are tough and girls are sensitive."`,
       expl:`A statement treats a whole group as if every member shared one fixed inner nature. A general claim of this kind turns a stereotype into something that sounds like a simple fact.` },
-    { term:"Euphemism treadmill", color:"#8D6E63",
+    { term:"Euphemism treadmill", color:"#FF7A5C",
       ex:`A polite term for a group is swapped for a new one every few years.`,
       expl:`A gentler replacement word gradually takes on the negative feeling of the word it replaced, so another new term becomes necessary. The cycle shows that a change of label does not by itself change the attitude behind it.` }
   ];
 
-  let pool = [];          // example ids in the tray
-  let slots = {};         // termId -> exampleId or null
-  let bucketOrder = [];   // term ids in display order
-  let locked = false;
-  let drag = null;
-  let hover = null;
+  let pool = [], slots = {}, bucketOrder = [], locked = false, drag = null, hover = null;
 
   function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
@@ -159,7 +201,7 @@
     slots = {}; ids.forEach(i=>slots[i]=null);
     locked = false;
     document.getElementById('solBtn').style.display='none';
-    document.getElementById('score').textContent='Score';
+    document.getElementById('scorePop').classList.remove('show');
     render();
   }
 
@@ -178,7 +220,7 @@
     const board=document.getElementById('board');
     board.innerHTML='';
     bucketOrder.forEach(t=>{
-      const b=document.createElement('div'); b.className='bucket'; b.style.setProperty('--c',DATA[t].color);
+      const b=document.createElement('div'); b.className='bucket'; b.dataset.bucket=t; b.style.setProperty('--c',DATA[t].color);
       const head=document.createElement('div'); head.className='bhead';
       const name=document.createElement('span'); name.className='term'; name.textContent=DATA[t].term;
       const info=document.createElement('button'); info.className='info'; info.textContent='i';
@@ -191,6 +233,7 @@
     });
   }
 
+  /* drag and drop via pointer events (works with finger on iPad) */
   function startDrag(e,id){
     if(locked) return;
     e.preventDefault();
@@ -224,8 +267,7 @@
   function onUp(e){
     if(!drag) return;
     const z=zoneAt(e.clientX,e.clientY);
-    const id=drag.id;
-    const target=z?z.dataset.dropzone:null;
+    const id=drag.id, target=z?z.dataset.dropzone:null;
     cleanup();
     if(target!==null) applyDrop(id,target);
     render();
@@ -259,36 +301,81 @@
       if(slots[t]===t){ correct++; slot.classList.add('correct'); card.classList.add('correct'); }
       else { slot.classList.add('wrong'); card.classList.add('wrong'); }
     });
-    document.getElementById('score').textContent=`Score ${correct} / ${DATA.length}`;
+    const sp=document.getElementById('scorePop');
+    sp.textContent=`Score ${correct} / ${DATA.length}`;
+    sp.classList.remove('show'); void sp.offsetWidth; sp.classList.add('show');
     document.getElementById('solBtn').style.display='';
   }
   function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),550); }
-
   function resetGame(){ init(); }
 
-  // Modals
-  function openModal(html){ document.getElementById('modalContent').innerHTML=html; document.getElementById('modal').classList.add('open'); }
-  function closeModal(){ document.getElementById('modal').classList.remove('open'); }
-  function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  function openInfo(t){ openModal(`<h3 style="color:${DATA[t].color}">${esc(DATA[t].term)}</h3><p>${esc(DATA[t].expl)}</p>`); }
-  function openHowto(){
-    openModal(`<h3>How to play</h3><ol class="howlist">
-      <li>Match each everyday example to the language phenomenon it shows.</li>
-      <li>Drag an example card from the top onto the term that fits it.</li>
-      <li>A placed card can be moved again at any time before the round ends.</li>
-      <li>The i button on a term opens a short explanation of that phenomenon.</li>
-      <li>Press Finish to check the answers once every example sits on a term.</li>
-      <li>Correct matches turn green and wrong matches turn red, and the score appears.</li>
-      <li>Show solution then reveals the correct term for every example.</li>
-      <li>Reset clears the board for a fresh start.</li>
-    </ol>`);
+  /* modals */
+  const overlay=document.getElementById('modal');
+  function openModal(html,opts){
+    opts=opts||{};
+    const showClose=opts.showClose!==false, dismissable=opts.dismissable!==false;
+    document.getElementById('modalContent').innerHTML=html;
+    document.getElementById('modalClose').style.display=showClose?'':'none';
+    overlay.dataset.dismissable=dismissable?'1':'0';
+    overlay.classList.add('open');
   }
+  function closeModal(){ overlay.classList.remove('open'); }
+  function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function buildFlow(){
+    const steps=[
+      ["🎯",`Match each everyday <b>example</b> to the <b>phenomenon</b> it shows.`],
+      ["✋",`<b>Drag</b> an example card from the top onto the <b>term</b> that fits it.`],
+      ["🔁",`A placed card can be <b>moved again</b> any time before the round ends.`],
+      ["ℹ️",`The <span class="info-inline">i</span> button on a term opens a short <b>explanation</b>.`],
+      ["🏁",`Press <b>Finish</b> once <b>every example</b> sits on a term.`],
+      ["🚦",`<b>Correct</b> matches turn <b>green</b>, <b>wrong</b> ones turn <b>red</b>, and the <b>score</b> appears.`],
+      ["💡",`<b>Show solution</b> reveals the <b>correct term</b> for every example.`],
+      ["🧹",`<b>Reset</b> clears the board for a <b>fresh start</b>.`]
+    ];
+    const rows=steps.map(s=>`<div class="flow-step"><div class="flow-node">${s[0]}</div><div class="flow-text">${s[1]}</div></div>`).join('');
+    return `<h3>How to play</h3><div class="flow">${rows}</div>`;
+  }
+  function openStart(){ openModal(buildFlow()+`<div class="startwrap"><button class="btn start" onclick="closeModal()">Start &#9654;</button></div>`,{showClose:false,dismissable:false}); }
+  function openHowto(){ openModal(buildFlow(),{showClose:true,dismissable:true}); }
   function openSolution(){
-    let rows=DATA.map((d)=>`<div class="sol-row"><span class="sol-ex">${esc(d.ex)}</span><span class="arrow">&rarr;</span><span class="sol-term" style="color:${d.color}">${esc(d.term)}</span></div>`).join('');
-    openModal(`<h3>Correct matches</h3>${rows}`);
+    const rows=DATA.map(d=>`<div class="sol-row"><span class="sol-ex">${esc(d.ex)}</span><span class="arrow">&rarr;</span><span class="sol-term" style="color:${d.color}">${esc(d.term)}</span></div>`).join('');
+    openModal(`<h3>Correct matches</h3>${rows}`,{showClose:true,dismissable:true});
   }
 
-  window.addEventListener('load',()=>{ init(); openHowto(); });
+  /* term card flips to its back and grows into the explanation */
+  function openInfo(t){
+    const bucket=document.querySelector(`.bucket[data-bucket='${t}']`);
+    const r=bucket.getBoundingClientRect();
+    const color=DATA[t].color;
+    const bd=document.createElement('div'); bd.className='flip-backdrop'; document.body.appendChild(bd);
+    const flip=document.createElement('div'); flip.className='flip';
+    flip.style.left=r.left+'px'; flip.style.top=r.top+'px'; flip.style.width=r.width+'px'; flip.style.height=r.height+'px';
+    flip.innerHTML=`<div class="flip-inner">
+        <div class="flip-front" style="--c:${color}"><span class="term">${esc(DATA[t].term)}</span></div>
+        <div class="flip-back" style="--c:${color}"><button class="close" aria-label="Close">&times;</button><h3>${esc(DATA[t].term)}</h3><p>${esc(DATA[t].expl)}</p></div>
+      </div>`;
+    document.body.appendChild(flip);
+    const W=Math.min(560,window.innerWidth-40), H=Math.min(window.innerHeight*0.66,430);
+    const L=(window.innerWidth-W)/2, T=(window.innerHeight-H)/2;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      bd.classList.add('show');
+      flip.style.left=L+'px'; flip.style.top=T+'px'; flip.style.width=W+'px'; flip.style.height=H+'px';
+      flip.classList.add('flipped');
+    }));
+    let closing=false;
+    function close(){
+      if(closing) return; closing=true;
+      bd.classList.remove('show');
+      flip.classList.remove('flipped');
+      flip.style.left=r.left+'px'; flip.style.top=r.top+'px'; flip.style.width=r.width+'px'; flip.style.height=r.height+'px';
+      setTimeout(()=>{ flip.remove(); bd.remove(); },470);
+    }
+    flip.querySelector('.close').onclick=close;
+    bd.onclick=close;
+  }
+
+  window.addEventListener('load',()=>{ init(); openStart(); });
 </script>
 </body>
 </html>
